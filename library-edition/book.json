@@ -1,0 +1,14 @@
+{
+  "workId": "synthetic-category-theory",
+  "title": "Synthetic Category Theory",
+  "subtitle": "Volume I: Foundations",
+  "authors": "Denis-Charles Cisinski, Bastiaan Cnossen, and Tashi Walde",
+  "canonicalBase": "https://bastiaancnossen.com/notes/synthetic-category-theory/",
+  "collectionPage": "/notes.html",
+  "manuscript": "../../Manuscript",
+  "volume": "Volume I - Synthetic Category Theory",
+  "root": "Book_Vol_I",
+  "output": "output/web",
+  "temporary": "tmp",
+  "overview": "An axiomatic introduction to higher category theory. Instead of building higher categories on top of set theory, the book introduces them synthetically, with the aim of reaching the Yoneda embedding, straightening and unstraightening, Kan extensions and presentable categories as quickly as possible. This reading edition is generated from the current LaTeX manuscript; the PDF remains the reference version."
+}
