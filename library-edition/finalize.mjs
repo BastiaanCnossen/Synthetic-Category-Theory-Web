@@ -13,7 +13,7 @@ const buildRoot = process.env.SCT_BUILD_ROOT ? path.resolve(process.env.SCT_BUIL
 const tmp = path.resolve(buildRoot, book.temporary);
 const stage = path.resolve(buildRoot, `${book.output}-staging`);
 const final = path.resolve(buildRoot, book.output);
-const publication = path.resolve(process.env.SCT_WEBSITE_PUBLICATION || path.join(here, '../../../Website/publication'));
+const publication = path.resolve(process.env.SCT_ANIMARIUM_PUBLICATION || process.env.SCT_WEBSITE_PUBLICATION || path.join(here, '../../../Animarium/publication'));
 const { validateReaderShell } = await import(pathToFileURL(path.join(publication, 'reader-shell-v1/install.mjs')).href);
 
 const svgDirectory = path.join(tmp, 'svg');

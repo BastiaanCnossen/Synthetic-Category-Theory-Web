@@ -1,8 +1,8 @@
 # Synthetic Category Theory: library edition
 
 This folder builds the reading edition of *Synthetic Category Theory, Volume I*
-for the personal website, under the permanent work ID `synthetic-category-theory`
-and the public address `/notes/synthetic-category-theory/`. It replaces the
+for Animarium, under the permanent work ID `synthetic-category-theory`
+and the public address `/synthetic-category-theory/`. It replaces the
 experimental GitHub Pages edition for reading purposes; the Agda-annotated
 pages of Chapters 1 to 3 are not part of this edition yet.
 
@@ -25,15 +25,15 @@ Optional checks:
 
 ```powershell
 node check-math.mjs output/web PATH_WITH_node_modules   # parse every formula with MathJax 4.1.3
-node ../../../Website/publication/reader-shell-v1/test-browser.mjs output/web
+node ../../../Animarium/publication/reader-shell-v1/test-browser.mjs output/web
 ```
 
 `check-math.mjs` needs `npm install @mathjax/src@4.1.3` somewhere.
 
 ## Publication
 
-The Website configuration is `Website/publication/works/synthetic-category-theory.json`
-(entry tags enabled, tag range from `1000`). From the Website repository:
+The Animarium configuration is `Animarium/publication/works/synthetic-category-theory.json`
+(entry tags enabled, tag range from `1000`). From the Animarium repository:
 
 ```powershell
 node publication/entry-tags.mjs --allocate synthetic-category-theory

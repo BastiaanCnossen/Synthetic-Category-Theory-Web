@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Converter, stripComments, readGroup, slug, anchorId, escapeHtml as esc } from './latex.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const publication = path.resolve(process.env.SCT_WEBSITE_PUBLICATION || path.join(here, '../../../Website/publication'));
+const publication = path.resolve(process.env.SCT_ANIMARIUM_PUBLICATION || process.env.SCT_WEBSITE_PUBLICATION || path.join(here, '../../../Animarium/publication'));
 const load = file => import(pathToFileURL(path.join(publication, file)).href);
 const { parseAux, mathMacros } = await load('latex-web-v1/source.mjs');
 const { parseBbl, renderReferenceHtml, alphabeticLabel, citationName } = await load('latex-web-v1/bibliography.mjs');
@@ -235,7 +235,7 @@ function write(page, title, kind, content, { chapter = null, section = null, ent
   if (chapter) breadcrumbs.push({ label: chapter.heading, href: kind === 'chapter' ? '' : relative(page, chapterPage(chapter)) });
   if (section) breadcrumbs.push({ label: `Section ${section.number}`, href: kind === 'section' ? '' : relative(page, sectionPage(section)) });
   if (entry) breadcrumbs.push({ label: `${entry.name}${entry.number ? ` ${entry.number}` : ''}` });
-  const header = reader.renderReaderHeader({ collectionHref: book.collectionPage, homeHref: kind === 'work' ? '' : relative(page, 'index.html'), workTitle: book.title, breadcrumbs, location: kind === 'frontmatter' || kind === 'references' ? title : '', title });
+  const header = reader.renderReaderHeader({ collectionHref: book.collectionPage, collectionLabel: 'Animarium', homeHref: kind === 'work' ? '' : relative(page, 'index.html'), workTitle: book.title, breadcrumbs, location: kind === 'frontmatter' || kind === 'references' ? title : '', title });
   const outline = [...frontMatter.filter(item => item.id !== 'abstract').map(item => ({ page: frontPage(item), heading: item.title, title: '', current: page === frontPage(item) })), ...chapters.map(item => ({ page: chapterPage(item), heading: item.heading, title: item.numbered ? item.title : '', current: item.id === chapter?.id }))];
   const ledgers = [{ key: 'chapters', title: 'Chapters', collapsed: kind !== 'work', content: list(page, outline) }];
   if (chapter && chapter.sections.length) ledgers.push({ key: 'sections', title: 'Sections', collapsed: kind !== 'chapter', content: list(page, chapter.sections.map(item => ({ page: sectionPage(item), heading: `Section ${item.number}`, title: item.title, current: item.id === section?.id }))) });
