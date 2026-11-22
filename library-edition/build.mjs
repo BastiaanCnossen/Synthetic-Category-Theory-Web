@@ -279,7 +279,7 @@ for (const entry of entries) {
 }
 {
   const cited = [...converter.cited].sort((a, b) => alphabeticLabel(bibliography.get(a)).localeCompare(alphabeticLabel(bibliography.get(b))));
-  write('references/index.html', 'References', 'references', `<ol class="reference-list">${cited.map(key => `<li id="bib-${esc(key)}"><span class="reference-label">[${esc(alphabeticLabel(bibliography.get(key)))}]</span> ${renderReferenceHtml(bibliography.get(key))}</li>`).join('')}</ol>`, { description: `References cited in ${book.title}.` });
+  write('references/index.html', 'References', 'references', `<ol class="reference-list">${cited.map(key => `<li id="bib-${esc(key)}"><span class="reference-label">[${esc(alphabeticLabel(bibliography.get(key)))}]</span><div class="reference-body">${renderReferenceHtml(bibliography.get(key))}</div></li>`).join('')}</ol>`, { description: `References cited in ${book.title}.` });
 }
 
 // ---------------------------------------------------------------------------
