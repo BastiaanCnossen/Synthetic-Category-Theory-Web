@@ -73,7 +73,10 @@ const frontMatter = [];
 function chapterSource(file) {
   const text = stripComments(read(path.join(volume, `${file}.tex`)));
   const start = text.indexOf('\\begin{document}'), end = text.lastIndexOf('\\end{document}');
-  return text.slice(start + 16, end);
+  return text.slice(start + 16, end).replace(/^\\newcommand\{\\[A-Za-z]+\}\{[^\r\n]*\}[ \t]*$/gm, declaration => {
+    Object.assign(macros, mathMacros(declaration));
+    return '';
+  });
 }
 
 // Split at numbered \section commands. Starred sections stay in the flow.
@@ -140,7 +143,8 @@ for (const file of files) {
     const record = { id: unique(slug(sectionTitle), usedSectionIds), chapterId: chapter.id, label: section.label, number: sectionNumber, title: sectionTitle, titleHtml: converter.inline(section.titleTex).replace(/<br>/g, ' ') };
     converter.checkNumber(section.label, sectionNumber, 'section');
     if (section.label) converter.labelHomes.set(section.label, { chapterId: chapter.id, sectionId: record.id, file });
-    record.html = unit(section.tex, record.id);
+    const headingAnchor = section.label ? `<span class="label-anchor" id="${esc(anchorId(section.label))}"></span>` : '';
+    record.html = headingAnchor + unit(section.tex, record.id);
     chapter.sections.push(record);
   }
   chapters.push(chapter);
@@ -161,7 +165,7 @@ const unlabelled = [];
 for (const result of results) {
   if (!result.primary) { unlabelled.push(result); continue; }
   const base = slug(result.primary.replace(/^[^:]*:/, '').replace(/_/g, '-'));
-  let id = base;
+  let id = book.entryIds?.[result.primary] ?? base;
   if (usedEntryIds.has(id)) id = `${base}-${slug(result.env)}`;
   id = unique(id, usedEntryIds);
   const entry = { ...result, id, proofs: [] };
@@ -199,9 +203,11 @@ function labelTarget(label) {
 }
 
 const pdfFallbacks = new Map();
+const labelsByAttribute = new Map([...labels.keys()].map(label => [esc(label), label]));
 const labelAnchors = new Set([...labels.keys()].map(anchorId));
 function finish(content, page) {
-  content = content.replace(/<a class="source-reference" data-label="([^"]+)">/g, (_, label) => {
+  content = content.replace(/<a class="source-reference" data-label="([^"]+)">/g, (_, attribute) => {
+    const label = labelsByAttribute.get(attribute) ?? attribute;
     const target = labelTarget(label);
     if (target) return `<a class="source-reference" href="${esc(relative(page, target.page) + (target.fragment ? `#${target.fragment}` : ''))}">`;
     const anchor = labels.get(label)?.anchor;
@@ -258,7 +264,7 @@ const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 {
   const abstract = frontMatter.find(item => item.id === 'abstract');
   const others = frontMatter.filter(item => item.id !== 'abstract');
-  const intro = `<div class="landing-introduction"><p class="work-authors">${esc(book.authors)}</p><p class="work-subtitle">${esc(book.subtitle)}</p>${abstract ? abstract.html : `<p>${esc(book.overview)}</p>`}<p class="edition-note">This web edition is generated automatically from the LaTeX source of the book, which is under active development. Numbering agrees with the <a href="book.pdf">PDF</a>, which remains the reference version. The conversion programs behind this edition were written with AI assistance; the mathematical text itself is extracted unchanged from the authors’ manuscript.</p>${others.length ? `<nav class="frontmatter-links" aria-label="Front matter">${others.map(item => `<a href="${frontPage(item)}">${esc(item.title)}</a>`).join(' · ')}</nav>` : ''}</div>`;
+  const intro = `<div class="landing-introduction"><p class="work-authors">${esc(book.authors)}</p><p class="work-subtitle">${esc(book.subtitle)}</p>${abstract ? abstract.html : `<p>${esc(book.overview)}</p>`}<p class="edition-note">This web edition is generated automatically from the LaTeX source of the book, which is under active development. Numbering agrees with the <a href="book.pdf">PDF</a>, which remains the reference version. The conversion programs behind this edition were written with AI assistance; the mathematical text itself is extracted unchanged from the authors’ manuscript. In editorial cross-references, EKT denotes the Animarium seminar notes <em>Efimov K-theory</em>.</p>${others.length ? `<nav class="frontmatter-links" aria-label="Front matter">${others.map(item => `<a href="${frontPage(item)}">${esc(item.title)}</a>`).join(' · ')}</nav>` : ''}</div>`;
   const grid = `<div class="chapter-card-grid">${chapters.map(chapter => card('index.html', { page: chapterPage(chapter), heading: chapter.numbered ? chapter.heading : '', titleHtml: chapter.titleHtml, meta: chapter.sections.length ? count(chapter.sections.length, 'section') : '' })).join('')}</div>`;
   write('index.html', book.title, 'work', intro + grid, { description: book.overview });
 }
@@ -278,6 +284,7 @@ for (const entry of entries) {
   write(entryPage(entry), title, 'entry', entry.html + entry.proofs.join('') + context, { chapter, section, entry, description: `${heading} in ${book.title}${entry.notePlain ? `: ${entry.notePlain}` : ''}.` });
 }
 {
+  converter.cited.add('Cnossen_Efimov_K_Theory');
   const cited = [...converter.cited].sort((a, b) => alphabeticLabel(bibliography.get(a)).localeCompare(alphabeticLabel(bibliography.get(b))));
   write('references/index.html', 'References', 'references', `<ol class="reference-list">${cited.map(key => `<li id="bib-${esc(key)}"><span class="reference-label">[${esc(alphabeticLabel(bibliography.get(key)))}]</span><div class="reference-body">${renderReferenceHtml(bibliography.get(key))}</div></li>`).join('')}</ol>`, { description: `References cited in ${book.title}.` });
 }
