@@ -21,6 +21,13 @@ node finalize.mjs    # install diagrams, validate, promote output/web-staging to
 `build-web.ps1` runs the three steps in order. The previous bundle is kept as
 `output/web-previous` until the next successful build.
 
+Diagram SVGs are cached locally under `tmp/diagram-cache/`. Changes to a command
+in the manuscript’s notation block rebuild diagrams that use it, directly or
+through another command. Fonts, packages, shared TikZ styles, and unsupported
+preamble constructs use conservative invalidation. The diagram report records
+how many SVGs were reused and how many were rendered. The first build with a
+new cache format populates the cache.
+
 Optional checks:
 
 ```powershell

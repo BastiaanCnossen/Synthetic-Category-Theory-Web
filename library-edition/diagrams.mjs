@@ -5,13 +5,14 @@
 // Diagrams are typeset with the manuscript's own preamble, so macros and
 // tikz-cd styles agree with the PDF. Packages listed in tmp/diagram-shims
 // (see SHIMS below) are replaced by minimal stand-ins when they are not
-// installed. SVGs are cached by the hash of their source and the preamble.
+// installed. The cache includes the renderer, diagram body and its preamble dependencies.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { diagramPreambleKey } from './diagram-cache.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const book = JSON.parse(fs.readFileSync(path.join(here, 'book.json'), 'utf8'));
@@ -42,7 +43,10 @@ const shimDirectory = path.join(work, 'shims');
 fs.mkdirSync(shimDirectory, { recursive: true });
 const shimmed = [];
 for (const [name, content] of Object.entries(SHIMS)) {
-  if (kpsewhich(name)) continue;
+  if (kpsewhich(name)) {
+    fs.rmSync(path.join(shimDirectory, name), { force: true });
+    continue;
+  }
   fs.writeFileSync(path.join(shimDirectory, name), `${content}\n`);
   shimmed.push(name);
 }
@@ -59,10 +63,15 @@ let preamble = fs.readFileSync(path.join(manuscript, 'preamble.tex'), 'utf8')
   .replace(/\\numberwithin\{chapter\}\{part\}/, '')
   .replace(/\\renewcommand\{\\the(?:H)?chapter\}\{[^\n]*\}/g, '');
 fs.writeFileSync(path.join(work, 'preamble.tex'), preamble);
-const preambleHash = crypto.createHash('sha256').update(preamble + JSON.stringify(shimmed)).digest('hex').slice(0, 16);
-
 const jobs = JSON.parse(fs.readFileSync(path.join(tmp, 'diagram-jobs.json'), 'utf8'));
-const pending = jobs.filter(job => !fs.existsSync(path.join(cache, `${job.name}-${preambleHash}.svg`)));
+const preambleFor = diagramPreambleKey(preamble);
+const renderer = [engine, shimmed.map(name => [name, SHIMS[name]])];
+const cacheFiles = new Map(jobs.map(job => {
+  const tex = body(job);
+  const digest = crypto.createHash('sha256').update(JSON.stringify([renderer, preambleFor(tex), tex])).digest('hex');
+  return [job.name, path.join(cache, `${job.name}-v2-${digest}.svg`)];
+}));
+const pending = jobs.filter(job => !fs.existsSync(cacheFiles.get(job.name)));
 console.log(`${jobs.length} diagrams, ${pending.length} to compile with ${engine}${shimmed.length ? ` (stand-ins: ${shimmed.join(', ')})` : ''}.`);
 
 function body(job) {
@@ -115,20 +124,39 @@ for (let start = 0; start < pending.length; start += BATCH) {
 }
 
 function convert(name, batch, env) {
-  batch.forEach((job, index) => {
-    const target = path.join(cache, `${job.name}-${preambleHash}.svg`);
-    if (engine === 'dvisvgm') execFileSync('dvisvgm', ['--no-fonts', '--exact-bbox', `--page=${index + 1}`, '-o', target, `${name}.dvi`], { cwd: work, env, stdio: 'ignore' });
-    else execFileSync('pdftocairo', ['-svg', '-f', String(index + 1), '-l', String(index + 1), `${name}.pdf`, target], { cwd: work, env, stdio: 'ignore' });
-  });
+  const stage = fs.mkdtempSync(path.join(cache, 'render-'));
+  try {
+    const options = { cwd: work, env, stdio: 'ignore' };
+    if (engine === 'dvisvgm') {
+      execFileSync(engine, ['--no-fonts', '--exact-bbox', '--page=1-', '-o', path.join(stage, 'page-%p.svg'), `${name}.dvi`], options);
+    } else {
+      for (let page = 1; page <= batch.length; page++) {
+        execFileSync(engine, ['-svg', '-f', String(page), '-l', String(page), `${name}.pdf`, path.join(stage, `page-${page}.svg`)], options);
+      }
+    }
+    const pages = new Map(fs.readdirSync(stage).map(file => [Number(/^page-(\d+)\.svg$/.exec(file)?.[1]), file]));
+    if (pages.size !== batch.length || batch.some((_, i) => !pages.has(i + 1))) throw new Error('Unexpected diagram page count');
+    batch.forEach((job, i) => {
+      const file = path.join(stage, pages.get(i + 1));
+      if (engine === 'dvisvgm') {
+        // Each published SVG is standalone. Keep its page ID independent of batch order.
+        const svg = fs.readFileSync(file, 'utf8');
+        fs.writeFileSync(file, svg.replace(/^<g id='page\d+'>$/m, "<g id='page1'>"));
+      }
+      fs.renameSync(file, cacheFiles.get(job.name));
+    });
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 const output = path.join(tmp, 'svg');
 fs.mkdirSync(output, { recursive: true });
 let available = 0;
 for (const job of jobs) {
-  const source = path.join(cache, `${job.name}-${preambleHash}.svg`);
+  const source = cacheFiles.get(job.name);
   if (fs.existsSync(source)) { fs.copyFileSync(source, path.join(output, `${job.name}.svg`)); available++; }
 }
-fs.writeFileSync(path.join(tmp, 'diagram-report.json'), JSON.stringify({ engine, stand_ins: shimmed, compiled: available, total: jobs.length, failures }, null, 1));
+fs.writeFileSync(path.join(tmp, 'diagram-report.json'), JSON.stringify({ engine, stand_ins: shimmed, compiled: available, reused: jobs.length - pending.length, rendered: available - (jobs.length - pending.length), total: jobs.length, failures }, null, 1));
 console.log(`\n${available}/${jobs.length} diagrams available; ${failures.length} failures (see diagram-report.json).`);
 if (failures.length) process.exitCode = 1;
