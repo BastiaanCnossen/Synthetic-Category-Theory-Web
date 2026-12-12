@@ -13,5 +13,31 @@
   },
   "output": "output/web",
   "temporary": "tmp",
-  "overview": "An axiomatic introduction to higher category theory. Instead of building higher categories on top of set theory, the book introduces them synthetically, with the aim of reaching the Yoneda embedding, straightening and unstraightening, Kan extensions and presentable categories as quickly as possible. This reading edition is generated from the LaTeX manuscript and updated from time to time; the PDF on Google Drive is always the latest version."
+  "overview": "An axiomatic introduction to higher category theory. Instead of building higher categories on top of set theory, the book introduces them synthetically, with the aim of reaching the Yoneda embedding, straightening and unstraightening, Kan extensions and presentable categories as quickly as possible. This reading edition is generated from the LaTeX manuscript and updated from time to time; the PDF on Google Drive is always the latest version.",
+  "chapterDescriptions": {
+    "introduction": "The aims of the book, its synthetic approach to higher category theory, and how to read it.",
+    "overview-of-the-axioms": "A summary of the axioms of synthetic category theory used throughout the book.",
+    "the-language-of-synthetic-category-theory": "The basic vocabulary: equivalences, mapping animae, coproducts, pullbacks, pushouts, and functor categories.",
+    "the-internal-structure-of-categories": "Morphisms and diagrams, the Segal and Rezk axioms, groupoids, and how to recognize animae.",
+    "constructions-of-categories": "Subcategories, localizations, geometric realizations, dependent products, and slice categories.",
+    "cartesian-and-cocartesian-fibrations": "Left and right fibrations, adjunctions, and cartesian, cocartesian, and locally cocartesian fibrations.",
+    "synthetic-categories-and-contexts": "Categories in anima contexts, dependent products and sums, and changing the context.",
+    "functoriality-of-universals": "Universal arrows and adjoints, the Fundamental Theorem of category theory, and relative adjunctions.",
+    "limits-and-colimits": "Cones, limits and colimits, limit and colimit functors, and limits in functor categories.",
+    "universes-and-directed-univalence": "Directed univalence, the universes of categories and animae, and straightening/unstraightening.",
+    "cofinality": "Initial and terminal functors, colimits of animae, Quillen’s Theorem A, and proper and smooth base change.",
+    "natural-numbers-and-simplices": "Sets and propositions, posets, joins and cones, the natural numbers, and the simplex category.",
+    "covers-and-truncations": "Images and Čech complexes, covers, truncations, and connected and surjective functors.",
+    "yoneda-and-presheaf-categories": "Opposite categories, twisted arrows, the Yoneda lemma, and presheaf categories as free cocompletions.",
+    "kan-extensions-categorical-colimits-and-descent": "Pointwise Kan extensions, limits and colimits of categories, descent, and Quillen’s Theorem B.",
+    "localizations": "Finite products in localizations, adjoint localizations and local objects, and calculus of fractions.",
+    "rezk-nerves-and-univalent-segal-animae": "An abstract nerve theorem, univalent Segal animae, and Rezk completion.",
+    "filtered-colimits-and-finite-categories": "Filtered categories, filtered colimits of categories, and finite categories.",
+    "small-subuniverses-and-presentability": "Small subuniverses, left exact localizations, presentability relative to a subuniverse, and idempotent completion.",
+    "ind-objects": "Left exact presheaves, compactly generated categories, their localizations, and free finite cocompletions.",
+    "elements-of-stable-category-theory": "Stable categories, spectra, exact functors, presentable stable categories, and Verdier quotients.",
+    "k-theory-after-quillen-waldhausen-and-thomason": "Additive and Waldhausen categories, the construction of K-theory, and the additivity and localization theorems.",
+    "set-based-models": "Non-constructive axioms, hypercovers, and a simplicial set model for animae.",
+    "presentable-categories": "The accessibility axiom and the category of presentable categories."
+  }
 }

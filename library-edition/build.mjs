@@ -265,12 +265,19 @@ function write(page, title, kind, content, { chapter = null, section = null, ent
 
 const card = (page, item) => `<article class="chapter-card">${item.heading ? `<p class="section-card-meta">${esc(item.heading)}</p>` : ''}<h3><a href="${relative(page, item.page)}">${item.titleHtml}</a></h3>${item.meta ? `<p>${esc(item.meta)}</p>` : ''}</article>`;
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// Each chapter card on the landing page carries a short description from
+// book.json, as in the other Animarium works.
+const chapterDescription = chapter => {
+  const description = book.chapterDescriptions?.[chapter.id];
+  if (!description) console.warn(`No description in book.json for chapter ${chapter.id}.`);
+  return description || '';
+};
 
 {
   const abstract = frontMatter.find(item => item.id === 'abstract');
   const others = frontMatter.filter(item => item.id !== 'abstract');
-  const intro = `<div class="landing-introduction"><p class="work-authors">${esc(book.authors)}</p><p class="work-subtitle">${esc(book.subtitle)}</p>${abstract ? abstract.html : `<p>${esc(book.overview)}</p>`}<p class="edition-note">This web edition is generated automatically from the LaTeX source of the book, which is under active development. The most up-to-date version is always the <a href="book.pdf">PDF on Google Drive</a>. This web edition was last updated on ${editionDate}. Changes made to the PDF after that date appear here only when the web edition is next updated, so compare the two dates to see whether the PDF is newer. Up to such changes, theorem and section numbers here agree with the PDF. The conversion programs behind this edition were written with AI assistance; the mathematical text itself is extracted unchanged from the authors’ manuscript. In editorial cross-references, EKT denotes the Animarium seminar notes <em>Efimov K-theory</em>.</p>${others.length ? `<nav class="frontmatter-links" aria-label="Front matter">${others.map(item => `<a href="${frontPage(item)}">${esc(item.title)}</a>`).join(' · ')}</nav>` : ''}</div>`;
-  const grid = `<div class="chapter-card-grid">${chapters.map(chapter => card('index.html', { page: chapterPage(chapter), heading: chapter.numbered ? chapter.heading : '', titleHtml: chapter.titleHtml, meta: chapter.sections.length ? count(chapter.sections.length, 'section') : '' })).join('')}</div>`;
+  const intro = `<div class="landing-introduction"><p class="work-authors">${esc(book.authors)}</p><p class="work-subtitle">${esc(book.subtitle)}</p>${abstract ? abstract.html : `<p>${esc(book.overview)}</p>`}<p class="edition-note">This web edition is generated automatically from the LaTeX source of the book, which is under active development. The most up-to-date version is always the <a href="book.pdf">PDF on Google Drive</a>. This web edition was last updated on ${editionDate}. Changes made to the PDF after that date appear here only when the web edition is next updated, so compare the two dates to see whether the PDF is newer. Up to such changes, theorem and section numbers here agree with the PDF. The conversion programs behind this edition were written with AI assistance; the mathematical text itself is extracted unchanged from the authors’ manuscript.</p>${others.length ? `<nav class="frontmatter-links" aria-label="Front matter">${others.map(item => `<a href="${frontPage(item)}">${esc(item.title)}</a>`).join(' · ')}</nav>` : ''}</div>`;
+  const grid = `<div class="chapter-card-grid">${chapters.map(chapter => card('index.html', { page: chapterPage(chapter), heading: chapter.numbered ? chapter.heading : '', titleHtml: chapter.titleHtml, meta: chapterDescription(chapter) })).join('')}</div>`;
   write('index.html', book.title, 'work', intro + grid, { description: book.overview });
 }
 for (const item of frontMatter) if (item.id !== 'abstract') write(frontPage(item), item.title, 'frontmatter', item.html, { description: `${item.title} of ${book.title}, ${book.subtitle}.` });
